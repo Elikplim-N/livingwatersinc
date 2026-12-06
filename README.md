@@ -69,6 +69,17 @@ All three pages can be installed like a normal app, with the logo as the icon, o
 - **iPhone / iPad:** tap **Install app**, then Safari **Share** → **Add to Home Screen** (Apple does not allow websites to install in one tap).
 - The installed **Overview** remembers its link on that device, so it opens straight in.
 
+## Campaign boundary (Qodesh → Good Shepherd)
+
+Admin → **Campaign boundary** replaces the Kaneshie Division border with a smaller campaign area:
+
+1. Set where **Good Shepherd** is: stand there and tap **I'm there, use my GPS**, or **Tap it on the map**.
+2. Choose an **extra margin** (default 15%, for "a little bit over Good Shepherd").
+3. **Create boundary**: a polygon around Qodesh reaching that far is drawn on the map.
+4. **Edit shape on map** to drag its corners so the edge follows real streets, then **Save**.
+
+The boundary is used everywhere: the map outline and shading, coverage %, which streets count, **Load all streets** and the Overview. **Use the original division** switches back.
+
 ## Road distance from Qodesh & directions
 
 When you select a street, the app shows how far it is **by road** from Qodesh and roughly how long it takes to drive, e.g. *2.3 km by road · 7 min drive from Qodesh*.

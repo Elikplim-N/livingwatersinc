@@ -366,7 +366,8 @@
     async function refreshMap() {
       if (!mapReady || !data) return;
       if (!state.division) { try { state.division = await (await fetch('/division.geojson')).json(); } catch { state.division = { features: [] }; } }
-      const outer = state.division.features.find(f => f.properties.kind === 'division');
+      const ring = data.boundary?.ring;
+      const outer = ring?.length > 3 ? { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } } : state.division.features.find(f => f.properties.kind === 'division');
       if (outer) map.getSource('division').setData(outer);
       map.getSource('pts').setData({ type: 'FeatureCollection', features: data.streets.filter(s => s.point && matches(s)).map(s => ({
         type: 'Feature', properties: { id: s.id, visited: s.visited, planned: s.planned }, geometry: { type: 'Point', coordinates: [s.point[1], s.point[0]] } })) });
