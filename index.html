@@ -1463,30 +1463,33 @@
     }
 
     function renderStats() {
-      const all = state.streets;
-      const s = all.filter(x => inDivision(streetPoint(x)));
+      // Same list as the map and filters: inside the boundary, plus visited / planned streets outside it
+      const s = featuredStreets();
+      const outside = s.filter(x => !inDivision(streetPoint(x))).length;
       const visited = s.filter(x => x.visits?.length).length;
       const allVisits = s.flatMap(x => x.visits || []);
       const pct = s.length ? Math.round((visited / s.length) * 100) : 0;
       $('coverageText').textContent = division.outer
-        ? `${fmt(visited)} of ${fmt(s.length)} streets in ${areaName()} visited${all.length > s.length ? ` · ${all.length - s.length} outside` : ''}`
+        ? `${fmt(visited)} of ${fmt(s.length)} streets visited${outside ? ` · ${outside} of them outside ${areaName()}` : ` in ${areaName()}`}`
         : `${fmt(visited)} of ${fmt(s.length)} streets visited`;
       $('statStreets').textContent = fmt(s.length);
       $('statCoverage').textContent = `${pct}%`;
       $('statPeople').textContent = fmt(sum(allVisits, 'attendance'));
       $('statConverts').textContent = fmt(sum(allVisits, 'decisions'));
       $('coverageBar').style.width = `${pct}%`;
-      const allVisited = all.filter(x => x.visits?.length).length;
-      $('badgeCount').textContent = all.length;
-      document.querySelector('[data-count="all"]').textContent = all.length;
-      document.querySelector('[data-count="visited"]').textContent = allVisited;
-      document.querySelector('[data-count="unvisited"]').textContent = all.length - allVisited;
+      const shown = featuredStreets(), shownVisited = shown.filter(x => x.visits?.length).length;
+      $('badgeCount').textContent = shown.length;
+      document.querySelector('[data-count="all"]').textContent = shown.length;
+      document.querySelector('[data-count="visited"]').textContent = shownVisited;
+      document.querySelector('[data-count="unvisited"]').textContent = shown.length - shownVisited;
     }
 
     // Streets matching the current filter chip + search (used by both the list and the map)
+    const isFeatured = (s) => inDivision(streetPoint(s)) || !!s.visits?.length || !!s.planned_at;
+    const featuredStreets = () => state.streets.filter(isFeatured);
     function matchingStreets() {
       const term = $('searchInput').value.trim().toLowerCase();
-      return state.streets.filter(s => {
+      return featuredStreets().filter(s => {
         if (state.filter === 'visited' && !s.visits?.length) return false;
         if (state.filter === 'unvisited' && s.visits?.length) return false;
         if (state.filter === 'planned' && !s.planned_at) return false;

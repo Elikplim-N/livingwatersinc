@@ -260,6 +260,14 @@
     const fmtTime = (s) => s < 3600 ? `${Math.max(1, Math.round(s / 60))} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`;
     const centerOf = () => data?.center || { lat: 5.587981, lng: -0.230065, name: 'Qodesh' };
     const roadText = (s) => s.road_dist_m == null ? null : `${fmtDist(s.road_dist_m)} by road · ${fmtTime(s.road_time_s || 0)} drive from ${centerOf().name || 'Qodesh'}`;
+    function inRing([lat, lng], ring) {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i], [xj, yj] = ring[j];
+        if ((yi > lat) !== (yj > lat) && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      return inside;
+    }
     const longDate = (s) => parseDate(s).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
     // The installed app opens /overview without the code, so remember it on this device
     const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -285,6 +293,15 @@
         const r = await fetch(`/api/overview?k=${encodeURIComponent(key)}`);
         const d = await r.json().catch(() => ({}));
         if (!r.ok) { showDenied(d.error); return; }
+        // Hide unvisited streets outside the campaign boundary (their data stays in the database)
+        if (!state.division) { try { state.division = await (await fetch('/division.geojson')).json(); } catch { state.division = { features: [] }; } }
+        const ring = d.boundary?.ring?.length > 3 ? d.boundary.ring : state.division.features.find(f => f.properties.kind === 'division')?.geometry.coordinates[0];
+        if (ring) {
+          d.streets = d.streets.filter(s => s.visited || s.planned || (s.point && inRing(s.point, ring)));
+          const by = {};
+          for (const s of d.streets) { const x = (by[s.district] ||= { name: s.district, streets: 0, visited: 0, converts: 0 }); x.streets++; if (s.visited) x.visited++; x.converts += s.converts || 0; }
+          d.districts = Object.values(by).sort((a, b) => b.streets - a.streets);
+        }
         data = d;
         lsSet('lwi_overview_key', key);
         $('denied').classList.add('hidden'); $('page').classList.remove('hidden');
