@@ -559,6 +559,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const convRes = await pool.query(`SELECT count(*)::int AS n, count(*) FILTER (WHERE came_sunday)::int AS sun, count(*) FILTER (WHERE came_saturday)::int AS sat,
                                                count(*) FILTER (WHERE followed_up_at IS NOT NULL)::int AS followed FROM converts`);
       const centerRes = await pool.query(`SELECT value FROM app_settings WHERE key = 'center'`);
+      const boundaryRes = await pool.query(`SELECT value FROM app_settings WHERE key = 'boundary'`);
 
       const point = (s: any): [number, number] | null => {
         if (s.stage_lat != null && s.stage_lng != null) return [Number(s.stage_lat), Number(s.stage_lng)];
@@ -597,6 +598,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.json({
         generated_at: new Date().toISOString(),
         center: centerRes.rows[0]?.value || null,
+        boundary: boundaryRes.rows[0]?.value || null,
         totals: { streets: streets.length, visited, people, converts, outreaches, converts_recorded: convRes.rows[0].n, followed_up: convRes.rows[0].followed },
         retention: { sunday: sun, sunday_of: sunOf, saturday: sat, saturday_of: satOf },
         districts: Object.entries(districts).map(([name, d]) => ({ name, ...d })).sort((a, b) => b.streets - a.streets),
@@ -629,6 +631,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           out[k] = v;
         }
         if (b.overview_key === 'new') out.overview_key = crypto.randomBytes(18).toString('base64url');
+        // Campaign boundary: a polygon around the centre (e.g. out to Good Shepherd); null = original division
+        if (b.boundary !== undefined) {
+          if (b.boundary === null) out.boundary = null;
+          else {
+            const ring = Array.isArray(b.boundary.ring) ? b.boundary.ring : [];
+            const okPt = (q: any) => Array.isArray(q) && q.length === 2 && q.every((n: any) => Number.isFinite(Number(n))) && Math.abs(q[0]) <= 180 && Math.abs(q[1]) <= 90;
+            if (ring.length < 4 || ring.length > 400 || !ring.every(okPt)) throw new HttpError(400, 'Boundary shape is not valid');
+            const pts = ring.map((q: any) => [Number(q[0]), Number(q[1])]);
+            const [f, l] = [pts[0], pts[pts.length - 1]];
+            if (f[0] !== l[0] || f[1] !== l[1]) pts.push([f[0], f[1]]);   // close the ring
+            const a = b.boundary.anchor;
+            out.boundary = {
+              ring: pts,
+              anchor: a && Number.isFinite(Number(a.lat)) && Number.isFinite(Number(a.lng)) ? { lat: Number(a.lat), lng: Number(a.lng), name: String(a.name || 'Good Shepherd').slice(0, 60) } : null,
+              margin_pct: Math.max(0, Math.min(100, Number(b.boundary.margin_pct) || 0))
+            };
+          }
+        }
         if (b.mapbox_style !== undefined) {
           const st = String(b.mapbox_style || '').trim();
           if (st && !/^mapbox:\/\/styles\/[\w.-]+\/[\w-]+$/.test(st)) throw new HttpError(400, 'Style URL should look like mapbox://styles/yourname/styleid');

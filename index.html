@@ -262,7 +262,7 @@
         <div class="p-3 border-t border-zinc-800 space-y-2">
           <button id="importBtn" class="hidden btn btn-ghost w-full text-xs">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
-            Load all streets in Kaneshie Division
+            <span id="importLabel">Load all streets in Kaneshie Division</span>
           </button>
           <button data-action="add-street" class="btn btn-primary w-full">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
@@ -369,6 +369,13 @@
         <span class="flex items-center gap-2"><svg width="22" height="22" viewBox="0 0 24 24" style="flex-shrink:0"><circle cx="12" cy="12" r="11" fill="#fff"/><circle cx="12" cy="12" r="9" fill="#E11D48"/><path d="M7 21V4M7 4h10l-2.5 4L17 12H7" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(5.8 5.8) scale(.52)"/></svg>Not visited</span>
         <span class="flex items-center gap-2"><svg width="22" height="22" viewBox="0 0 24 24" style="flex-shrink:0"><circle cx="12" cy="12" r="11" fill="#fff"/><circle cx="12" cy="12" r="9" fill="#0768CE"/><path d="M7 21V4M7 4h10l-2.5 4L17 12H7" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(5.8 5.8) scale(.52)"/></svg>Up next</span>
         <span class="flex items-center gap-2"><svg width="22" height="22" viewBox="0 0 24 24" style="flex-shrink:0"><circle cx="12" cy="12" r="11" fill="#fff"/><circle cx="12" cy="12" r="9" fill="#1F9D63"/><path d="M7 21V4M7 4h10l-2.5 4L17 12H7" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(5.8 5.8) scale(.52)"/></svg>Visited</span>
+      </div>
+
+      <!-- Boundary editing bar -->
+      <div id="bEditBar" class="hidden absolute z-[1200] left-1/2 -translate-x-1/2 bg-zinc-900 rounded-2xl card-shadow px-4 py-3 flex items-center gap-3 max-w-[92vw]" style="top: max(4.5rem, calc(env(safe-area-inset-top) + 4rem));">
+        <span id="bEditMsg" class="text-sm font-semibold">Drag the purple corners to fit the streets</span>
+        <button id="bEditCancel" class="btn btn-ghost btn-sm">Cancel</button>
+        <button id="bEditSave" class="btn btn-primary btn-sm">Save</button>
       </div>
 
       <!-- Mapbox token needed -->
@@ -581,6 +588,27 @@
             <button type="button" id="shareLinkBtn" class="btn btn-primary btn-sm shrink-0">Share</button>
           </div>
           <div id="collectorsList" class="rounded-xl border border-zinc-800 divide-y divide-zinc-800 text-sm"></div>
+        </div>
+        <div class="space-y-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Campaign boundary</h3>
+          <p class="text-sm text-zinc-300">Make the campaign area a shape around <b>Qodesh</b> that reaches out to <b id="bAnchorTitle">Good Shepherd</b> (plus a margin). Streets outside it are not counted.</p>
+          <p id="bStatus" class="text-xs font-semibold rounded-lg px-3 py-2 bg-zinc-800"></p>
+          <div><label class="label" for="bAnchorName">Reach out to</label><input id="bAnchorName" class="field" maxlength="60" value="Good Shepherd" /></div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <button type="button" id="bAnchorGps" class="btn btn-ghost btn-sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg> I'm there, use my GPS</button>
+            <button type="button" id="bAnchorPick" class="btn btn-ghost btn-sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M12 21s-7-7.5-7-12a7 7 0 1114 0c0 4.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg> Tap it on the map</button>
+            <span id="bAnchorText" class="text-xs text-zinc-400"></span>
+          </div>
+          <div class="flex items-center gap-3">
+            <label class="label !mb-0 shrink-0" for="bMargin">Extra margin</label>
+            <input id="bMargin" type="range" min="0" max="60" step="5" value="15" class="flex-1" style="accent-color:#6D28D9" />
+            <span id="bMarginText" class="text-sm font-semibold w-12 text-right">15%</span>
+          </div>
+          <button type="button" id="bCreate" class="btn btn-primary w-full">Create boundary</button>
+          <div class="flex gap-2">
+            <button type="button" id="bEdit" class="btn btn-ghost btn-sm flex-1">Edit shape on map</button>
+            <button type="button" id="bReset" class="btn btn-ghost btn-sm flex-1">Use the original division</button>
+          </div>
         </div>
         <form id="zonesForm" class="space-y-3">
           <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Map centre</h3>
@@ -953,6 +981,7 @@
     };
 
     $('settingsBtn').onclick = () => {
+      fillBoundaryForm();
       ensureOverviewKey();
       fillZoneForm();
       $('collectLink').value = `${location.origin}/collect`;
@@ -1209,6 +1238,7 @@
       const findStreet = (id) => state.streets.find(s => String(s.id) === String(id));
       const LAYERS = ['converts', 'street-pts', 'streets'];
       map.on('click', (e) => {
+        if (mapClickHook) { const h = mapClickHook; mapClickHook = null; h(e); return; }
         const hits = map.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], { layers: LAYERS.filter(l => map.getLayer(l)) });
         const f = hits[0];
         if (!f) { if (state.selectedId) hideDetail(); return; }
@@ -1248,7 +1278,10 @@
 
     // ---------- Division boundary ----------
     // Traced from the Ghana Police Service "Jurisdictional Map of Kaneshie Division" (division.geojson).
-    const division = { outer: null, districts: [], bounds: null };
+    const division = { outer: null, original: null, districts: [], bounds: null };
+    let mapClickHook = null;
+    const customBoundary = () => state.settings?.boundary?.ring?.length > 3 ? state.settings.boundary : null;
+    const areaName = () => customBoundary() ? 'the campaign area' : 'Kaneshie Division';
     function pointInRing([lat, lng], ring) {
       let inside = false;
       for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -1269,10 +1302,10 @@
         const gj = await (await fetch('/division.geojson')).json();
         for (const f of gj.features) {
           const ring = f.geometry.coordinates[0];
-          if (f.properties.kind === 'division') division.outer = ring;
+          if (f.properties.kind === 'division') division.original = ring;
           else division.districts.push({ name: f.properties.name, color: f.properties.color, ring });
         }
-        division.bounds = ringBounds(division.outer);
+        applyBoundary();
         whenMap((m) => {
           refreshMapData();
           if (division.labelsAdded) return;
@@ -1432,7 +1465,7 @@
       const allVisits = s.flatMap(x => x.visits || []);
       const pct = s.length ? Math.round((visited / s.length) * 100) : 0;
       $('coverageText').textContent = division.outer
-        ? `${fmt(visited)} of ${fmt(s.length)} streets in Kaneshie Division visited${all.length > s.length ? ` · ${all.length - s.length} outside` : ''}`
+        ? `${fmt(visited)} of ${fmt(s.length)} streets in ${areaName()} visited${all.length > s.length ? ` · ${all.length - s.length} outside` : ''}`
         : `${fmt(visited)} of ${fmt(s.length)} streets visited`;
       $('statStreets').textContent = fmt(s.length);
       $('statCoverage').textContent = `${pct}%`;
@@ -1500,7 +1533,7 @@
             <span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.planned_at ? 'bg-[#0768CE] animate-pulse' : dot[st]}"></span>
             <div class="flex-1 min-w-0">
               <p class="text-sm font-medium truncate">${esc(s.name)}</p>
-              <p class="text-xs text-zinc-400 truncate">${division.outer && !inDivision(streetPoint(s)) ? '<span class="text-amber-400">Outside division</span> · ' : ''}${esc(s.district)}${v.length ? ` · ${relDate(v[0].visit_date)}` : ' · Not visited'}${converts ? ` · <span class="text-emerald-400">${converts} convert${converts === 1 ? '' : 's'}</span>` : ''}</p>
+              <p class="text-xs text-zinc-400 truncate">${division.outer && !inDivision(streetPoint(s)) ? `<span class="text-amber-400">Outside ${customBoundary() ? 'area' : 'division'}</span> · ` : ''}${esc(s.district)}${v.length ? ` · ${relDate(v[0].visit_date)}` : ' · Not visited'}${converts ? ` · <span class="text-emerald-400">${converts} convert${converts === 1 ? '' : 's'}</span>` : ''}</p>
             </div>
             <button data-log="${esc(s.id)}" class="shrink-0 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-zinc-800 group-hover:bg-blue-600 group-hover:text-[#fff] transition">Log</button>
           </div>`;
@@ -1922,6 +1955,7 @@
       else if (map) { const u = styleUrl(baseKey); if (u !== state.appliedStyle) { state.appliedStyle = u; mapReady = false; map.setStyle(u); } }
       $('mapTokenNote').classList.toggle('hidden', !!token);
       drawCenter();
+      applyBoundary();
       if (fit) { state.settingsFitted = true; whenMap(m => m.jumpTo({ center: ll2(centerLL()), zoom: 14.5 })); }
       if (state.streets.length) renderAll();
     }
@@ -2525,6 +2559,133 @@
       openRetention(sid, vid);
     });
 
+
+    // ---------- Campaign boundary (polygon around Qodesh out to Good Shepherd) ----------
+    let anchorMarker = null, editMarkers = [], editBackup = null, draftAnchor = null;
+    function applyBoundary() {
+      const b = customBoundary();
+      division.outer = b ? b.ring : division.original;
+      if (division.outer) division.bounds = ringBounds(division.outer);
+      if ($('importLabel')) $('importLabel').textContent = `Load all streets in ${b ? 'the campaign area' : 'Kaneshie Division'}`;
+      refreshMapData();
+      whenMap((m) => {
+        anchorMarker?.remove(); anchorMarker = null;
+        const a = b?.anchor;
+        if (a) anchorMarker = htmlMarker(`<div style="display:flex;flex-direction:column;align-items:center;pointer-events:none">
+            <div style="width:30px;height:30px;border-radius:10px;background:#fff;border:3px solid #6D28D9;display:grid;place-items:center;box-shadow:0 4px 12px rgba(109,40,217,.35);color:#6D28D9">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v5M9.5 4.5h5M5 22V12l7-5 7 5v10M9 22v-5h6v5"/></svg></div>
+            <div style="margin-top:3px;font:800 12px -apple-system,BlinkMacSystemFont,sans-serif;color:#5B21B6;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff;white-space:nowrap">${esc(a.name)}</div></div>`, { anchor: 'top' })
+          .setLngLat([a.lng, a.lat]).addTo(m);
+      });
+      renderBoundaryStatus();
+      if (state.streets.length) renderAll();
+    }
+    function renderBoundaryStatus() {
+      if (!$('bStatus')) return;
+      const b = customBoundary();
+      const a = draftAnchor || b?.anchor;
+      $('bStatus').innerHTML = b
+        ? `<span class="text-emerald-600">Campaign boundary is on</span>${b.anchor ? ` · reaches ${esc(b.anchor.name)} + ${b.margin_pct || 0}%` : ''}`
+        : '<span class="text-zinc-400">Using the original Kaneshie Division boundary</span>';
+      $('bAnchorText').textContent = a ? `${a.lat.toFixed(5)}, ${a.lng.toFixed(5)} · ${fmtDist(haversine([a.lat, a.lng], centerLL()))} from ${state.settings.center.name}` : 'Location not set yet';
+      $('bAnchorTitle').textContent = $('bAnchorName').value || 'Good Shepherd';
+      $('bEdit').disabled = !b; $('bReset').disabled = !b;
+    }
+    function fillBoundaryForm() {
+      const b = customBoundary();
+      draftAnchor = b?.anchor ? { ...b.anchor } : null;
+      $('bAnchorName').value = b?.anchor?.name || 'Good Shepherd';
+      $('bMargin').value = b ? (b.margin_pct ?? 15) : 15;
+      $('bMarginText').textContent = `${$('bMargin').value}%`;
+      renderBoundaryStatus();
+    }
+    $('bMargin').oninput = () => { $('bMarginText').textContent = `${$('bMargin').value}%`; };
+    $('bAnchorName').oninput = renderBoundaryStatus;
+    $('bAnchorGps').onclick = () => gpsOnce(([lat, lng]) => { draftAnchor = { lat, lng, name: $('bAnchorName').value.trim() || 'Good Shepherd' }; renderBoundaryStatus(); toast('Location set. Tap Create boundary.', 'info'); }, $('bAnchorGps'));
+    $('bAnchorPick').onclick = () => {
+      if (!map) { toast('Map not connected yet', 'error'); return; }
+      closeModal('settingsModal'); toggleSidebar(false);
+      toast(`Tap ${$('bAnchorName').value.trim() || 'Good Shepherd'} on the map`, 'info');
+      mapClickHook = (e) => {
+        draftAnchor = { lat: e.lngLat.lat, lng: e.lngLat.lng, name: $('bAnchorName').value.trim() || 'Good Shepherd' };
+        $('settingsBtn').click();
+        setTimeout(() => { renderBoundaryStatus(); $('bCreate').scrollIntoView({ block: 'center' }); }, 300);
+      };
+    };
+
+    // Polygon around the centre whose reach is the centre→anchor distance plus the margin
+    function makeRing(center, radiusM, sides = 24) {
+      const ring = [], kx = 111320 * Math.cos(center[0] * Math.PI / 180), ky = 110540;
+      for (let i = 0; i < sides; i++) {
+        const t = (i / sides) * 2 * Math.PI;
+        ring.push([+(center[1] + (radiusM * Math.sin(t)) / kx).toFixed(6), +(center[0] + (radiusM * Math.cos(t)) / ky).toFixed(6)]);
+      }
+      ring.push(ring[0].slice());
+      return ring;
+    }
+    async function saveBoundary(boundary, msg) {
+      state.settings = { ...SETTINGS_DEFAULT, ...(await api('/settings', { method: 'PUT', body: JSON.stringify({ boundary }) })) };
+      applyBoundary();
+      toast(msg);
+      if (customBoundary()) whenMap(m => m.fitBounds(division.bounds, { padding: 40, duration: 700 }));
+      // Bring in any streets inside the new area that aren't in the database yet
+      if (customBoundary()) setTimeout(() => importDivisionStreets().catch(() => {}), 500);
+    }
+    $('bCreate').onclick = async () => {
+      if (!draftAnchor) { toast(`Set where ${$('bAnchorName').value || 'Good Shepherd'} is first (GPS or tap on the map)`, 'error'); return; }
+      draftAnchor.name = $('bAnchorName').value.trim() || 'Good Shepherd';
+      const reach = haversine([draftAnchor.lat, draftAnchor.lng], centerLL()) * (1 + Number($('bMargin').value) / 100);
+      if (reach < 100) { toast('That point is too close to the centre', 'error'); return; }
+      const btn = $('bCreate'); setBusy(btn, true, 'Creating…');
+      try {
+        await saveBoundary({ ring: makeRing(centerLL(), reach), anchor: draftAnchor, margin_pct: Number($('bMargin').value) }, `Boundary created: ${fmtDist(reach)} around ${state.settings.center.name}`);
+        closeModal('settingsModal');
+      } catch (err) { if (!err.handled) toast(err.message, 'error'); }
+      finally { setBusy(btn, false); }
+    };
+    $('bReset').onclick = () => confirmAction('Use the original division boundary?', 'The campaign boundary will be removed. You can create it again any time.', async () => {
+      await saveBoundary(null, 'Back to the Kaneshie Division boundary');
+      closeModal('settingsModal');
+    }, { okLabel: 'Use original', danger: false });
+
+    // Edit the polygon by dragging its corners
+    function endEdit() {
+      editMarkers.forEach(mk => mk.remove()); editMarkers = [];
+      $('bEditBar').classList.add('hidden');
+    }
+    $('bEdit').onclick = () => {
+      const b = customBoundary(); if (!b || !map) return;
+      closeModal('settingsModal'); toggleSidebar(false);
+      editBackup = b.ring.map(q => q.slice());
+      const ring = b.ring;                                   // edited in place; last point mirrors the first
+      $('bEditBar').classList.remove('hidden');
+      whenMap((m) => {
+        m.fitBounds(division.bounds, { padding: 60, duration: 600 });
+        for (let i = 0; i < ring.length - 1; i++) {
+          const mk = htmlMarker('<div style="width:18px;height:18px;border-radius:50%;background:#6D28D9;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:grab"></div>', { draggable: true })
+            .setLngLat(ring[i]).addTo(m);
+          mk.on('drag', () => {
+            const { lng, lat } = mk.getLngLat();
+            ring[i] = [+lng.toFixed(6), +lat.toFixed(6)];
+            if (i === 0) ring[ring.length - 1] = ring[0].slice();
+            division.outer = ring; refreshMapData();
+          });
+          editMarkers.push(mk);
+        }
+      });
+    };
+    $('bEditCancel').onclick = () => {
+      const b = customBoundary(); if (b && editBackup) b.ring = editBackup;
+      endEdit(); applyBoundary();
+    };
+    $('bEditSave').onclick = async () => {
+      const b = customBoundary(); if (!b) return;
+      const btn = $('bEditSave'); setBusy(btn, true);
+      try { await saveBoundary({ ring: b.ring, anchor: b.anchor, margin_pct: b.margin_pct }, 'Boundary saved'); endEdit(); }
+      catch (err) { if (!err.handled) toast(err.message, 'error'); }
+      finally { setBusy(btn, false); }
+    };
+
     // ---------- Import all streets in the division (admin) ----------
     const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
     const metres = (line) => line.reduce((t, p, i) => i ? t + haversine([line[i - 1][1], line[i - 1][0]], [p[1], p[0]]) : 0, 0);
@@ -2569,7 +2730,7 @@
     }
     $('importBtn').onclick = () => {
       if (!division.outer) { toast('Division boundary not loaded yet', 'error'); return; }
-      confirmAction('Load all streets in Kaneshie Division?',
+      confirmAction(`Load all streets in ${areaName()}?`,
         'Every named street inside the division boundary will be added from OpenStreetMap. Streets you already have are skipped. This can take up to a minute.',
         importDivisionStreets, { okLabel: 'Load streets', danger: false });
     };
@@ -2580,7 +2741,7 @@
       state.autoImported = true;
       const btn = $('importBtn');
       setBusy(btn, true, 'Loading streets from OpenStreetMap…');
-      toast('Loading all streets in Kaneshie Division… this takes about a minute', 'info');
+      toast(`Loading all streets in ${areaName()}… this takes about a minute`, 'info');
       try { await importDivisionStreets(); }
       catch (err) { if (!err.handled) toast(`Could not load streets: ${err.message} Tap "Load all streets" to try again.`, 'error'); state.autoImported = false; }
       finally { setBusy(btn, false); }
